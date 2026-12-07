@@ -2,7 +2,7 @@
 
 Tugas mata kuliah **Virtualisasi Cloud**.
 
-> **Nama:** `Krisna Edi Prihantoro` · **NIM:** `245314096` · **Kelas:** `VIRTEX`
+> **Nama:** `<isi nama>` · **NIM:** `<isi NIM>` · **Kelas:** `<isi kelas>`
 
 Aplikasi web sederhana (CRUD catatan) berbasis **Laravel 12** yang dijalankan sebagai kumpulan container Docker. Seluruh kebutuhan (PHP, Composer, dependensi Laravel, MySQL, Nginx) sudah dibungkus di dalam image Docker, sehingga **penguji tidak perlu menginstal PHP, Composer, Node.js, ataupun MySQL** — cukup Docker.
 
@@ -79,7 +79,7 @@ Lalu buka di browser:
 | http://localhost:8080/info     | JSON: nama container yang melayani + status database |
 | http://localhost:8081          | Adminer (lihat isi database)                |
 
-**Login Adminer:** System `MySQL` · Server `db` · Username `laravel` · Password `secret` · Database `laravel_notes`
+**Login Adminer:** System `MySQL` · Server `db` · Username `krisna` · Password `krisna_24096` · Database `laravel_notes`
 
 Menghentikan:
 
@@ -119,23 +119,18 @@ Lalu ganti `username-dockerhub` di bagian `x-app-image` pada `docker-compose.hub
 
 ## 4. Fitur aplikasi
 
-Aplikasi catatan modern dengan tema gelap/terang, font *self-hosted* (`@fontsource-variable/inter`), validasi Form Request berbahasa Indonesia, serta berjalan secara *stateless* di atas beberapa container.
+CRUD **catatan** (judul + isi) dengan validasi form berbahasa Indonesia.
 
-| Fitur | Keterangan |
-|-------|------------|
-| CRUD & Modal | Tambah/ubah catatan lewat modal atau halaman `/notes/create` dan `/notes/{id}/edit`, konfirmasi hapus tanpa `confirm()` bawaan |
-| Pencarian, Filter & Urutan | Pencarian server-side (`q`) dengan debounce 300ms, filter tag (`tag`), urutan (`sort`), tampilan (`Semua` / `Arsip` / `Sampah`), paginasi 12 item per halaman |
-| Tag Berwarna | Palet 8 warna preset, maks. 5 tag per catatan, saran tag otomatis, klik tag untuk memfilter |
-| Pin, Arsip & Sampah | Sematkan catatan di atas (AJAX + fallback form), arsipkan, *soft delete* + pulihkan + hapus permanen + kosongkan sampah |
-| Markdown & Checklist | Rendering aman (`league/commonmark` dengan `html_input = strip`, `allow_unsafe_links = false`), tab Tulis/Pratinjau, checkbox interaktif |
-| Pintasan Keyboard | `N` (baru), `/` (cari), `Ctrl/Cmd+Enter` (simpan), `Esc` (tutup modal), `?` (bantuan) |
-| Ekspor | `/export?format=json\|md` (mengikuti filter aktif) dan `/notes/{id}/export?format=json\|md` |
-| Dashboard `/info` & `/health` | Grafik request 60 menit per node via cache bersama, status aktif (≤ 30 detik), auto-refresh 5 detik, dan `/health` stateless (200/503) |
-
-### Migrasi dan Scheduler Multi-Container
-
-- **Migrasi aman & sekali jalan:** Migrasi baru bersifat *additive* dan *reversible* (`down()` lengkap) tanpa menghapus data catatan lama. Service `migrate` di `docker-compose.yml` menjalankan `sh docker/migrate.sh` (`php artisan migrate --force --seed`) **satu kali** sebelum `app1` dan `app2` menyala agar tidak terjadi balapan migrasi. Untuk menguji secara manual: `docker compose run --rm migrate` (atau rollback: `docker compose exec app1 php artisan migrate:rollback --step=1`).
-- **Scheduler tanpa duplikasi:** Command `notes:prune-trash` (menghapus permanen catatan di sampah > 30 hari) didaftarkan di `routes/console.php` dengan `->daily()->onOneServer()->withoutOverlapping()` memakai lock cache database bersama. Untuk menjalankan scheduler secara berkala di satu container/host: `docker compose exec -d app1 php artisan schedule:work` (atau cron `php artisan schedule:run`).
+| Method | URL                  | Fungsi                                   |
+|--------|----------------------|------------------------------------------|
+| GET    | `/notes`             | Daftar catatan (10 per halaman)          |
+| GET    | `/notes/create`      | Form catatan baru                        |
+| POST   | `/notes`             | Simpan catatan baru                      |
+| GET    | `/notes/{id}/edit`   | Form ubah catatan                        |
+| PUT    | `/notes/{id}`        | Perbarui catatan                         |
+| DELETE | `/notes/{id}`        | Hapus catatan                            |
+| GET    | `/info`              | Info container + status koneksi database |
+| GET    | `/up`                | Health check bawaan Laravel              |
 
 Di pojok kanan atas setiap halaman ada lencana **“Dilayani oleh app1/app2”** yang menunjukkan container mana yang memproses request tersebut.
 
@@ -182,8 +177,8 @@ cp .env.example .env
 | `HTTP_PORT`        | `8080`          | Port aplikasi di komputer Anda                   |
 | `ADMINER_PORT`     | `8081`          | Port Adminer                                     |
 | `DB_DATABASE`      | `laravel_notes` | Nama database                                    |
-| `DB_USERNAME`      | `laravel`       | User database                                    |
-| `DB_PASSWORD`      | `secret`        | Password user database                           |
+| `DB_USERNAME`      | `krisna`        | User database                                    |
+| `DB_PASSWORD`      | `krisna_24096`  | Password user database                           |
 | `DB_ROOT_PASSWORD` | `rootsecret`    | Password root MySQL (container `db`)             |
 | `APP_DEBUG`        | `false`         | Ubah ke `true` untuk melihat detail error Laravel |
 | `APP_KEY`          | kunci demo      | Kunci enkripsi Laravel (harus sama di app1 & app2) |
@@ -228,7 +223,7 @@ docker compose logs -f app1               # log aplikasi (Ctrl+C untuk keluar)
 docker compose logs migrate               # log migrasi
 docker compose exec app1 php artisan about            # info Laravel
 docker compose exec app1 php artisan migrate:status   # status migrasi
-docker compose exec db mysql -ularavel -psecret laravel_notes   # shell MySQL
+docker compose exec db mysql -ukrisna -pkrisna_24096 laravel_notes   # shell MySQL
 docker compose up -d --build              # bangun ulang setelah kode diubah
 ```
 

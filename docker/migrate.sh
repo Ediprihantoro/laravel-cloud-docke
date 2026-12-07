@@ -1,7 +1,3 @@
-#!/bin/sh
-# Menjalankan migrasi + seeder. Diulang sampai database siap (maksimal 30 kali).
-# Dijalankan oleh service "migrate" di docker-compose, satu kali sebelum app1/app2 hidup.
-
 i=0
 until php artisan migrate --force --seed; do
     i=$((i + 1))

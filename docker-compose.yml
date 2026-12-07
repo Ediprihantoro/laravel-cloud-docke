@@ -1,20 +1,7 @@
-# =============================================================================
-# Semua komponen berjalan di Docker, cukup satu perintah (image di-build dari source):
-#
-#     docker compose up -d --build
-#
-#   Browser -> nginx (load balancer) -> app1 / app2 (Laravel) -> db (MySQL)
-#                                                  adminer ----> db
-#
-# Aplikasi : http://localhost:8080   (ubah lewat HTTP_PORT)
-# Adminer  : http://localhost:8081   (ubah lewat ADMINER_PORT)
-#
-# Semua nilai di bawah punya default, jadi file .env TIDAK wajib dibuat.
-# =============================================================================
+
 
 name: laravel-cloud-docker
 
-# --- Blok yang dipakai ulang (YAML anchor) -----------------------------------
 x-app-build: &app-build
   build:
     context: .
@@ -24,7 +11,6 @@ x-app-build: &app-build
 x-app-env: &app-env
   APP_NAME: "Catatan Cloud"
   APP_ENV: production
-  # Kunci demo. WAJIB sama di app1 dan app2 agar session/CSRF valid di kedua container.
   APP_KEY: "${APP_KEY:-base64:yUA7qUrPY8LhDUoBcruYpLcfO78f97jbbG13sqJEEmw=}"
   APP_DEBUG: "${APP_DEBUG:-false}"
   APP_LOCALE: id
@@ -33,22 +19,20 @@ x-app-env: &app-env
   DB_HOST: db
   DB_PORT: "3306"
   DB_DATABASE: "${DB_DATABASE:-laravel_notes}"
-  DB_USERNAME: "${DB_USERNAME:-laravel}"
-  DB_PASSWORD: "${DB_PASSWORD:-secret}"
-  # Session & cache disimpan di database, sehingga dibagi bersama oleh app1 dan app2.
+  DB_USERNAME: "${DB_USERNAME:-krisna}"
+  DB_PASSWORD: "${DB_PASSWORD:-krisna_24096}"
   SESSION_DRIVER: database
   CACHE_STORE: database
   QUEUE_CONNECTION: database
 
 x-app-health: &app-health
-  test: ["CMD-SHELL", "curl -fsS http://localhost/health > /dev/null || exit 1"]
+  test: ["CMD-SHELL", "curl -fsS http://localhost/up > /dev/null || exit 1"]
   interval: 10s
   timeout: 5s
   retries: 5
   start_period: 15s
 
 services:
-  # --- Database ---------------------------------------------------------------
   db:
     image: mysql:8.0
     hostname: db
@@ -56,8 +40,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-rootsecret}"
       MYSQL_DATABASE: "${DB_DATABASE:-laravel_notes}"
-      MYSQL_USER: "${DB_USERNAME:-laravel}"
-      MYSQL_PASSWORD: "${DB_PASSWORD:-secret}"
+      MYSQL_USER: "${DB_USERNAME:-krisna}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:-krisna_24096}"
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
@@ -67,7 +51,6 @@ services:
       retries: 20
       start_period: 20s
 
-  # --- Migrasi database (sekali jalan, lalu selesai) --------------------------
   migrate:
     <<: *app-build
     command: ["sh", "docker/migrate.sh"]
@@ -77,7 +60,7 @@ services:
       db:
         condition: service_healthy
 
-  # --- Dua replika aplikasi Laravel -------------------------------------------
+  
   app1:
     <<: *app-build
     hostname: app1
@@ -98,7 +81,7 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  # --- Load balancer ----------------------------------------------------------
+  
   nginx:
     image: nginx:stable-alpine
     restart: unless-stopped
@@ -106,19 +89,12 @@ services:
       - "${HTTP_PORT:-8080}:80"
     volumes:
       - ./docker/nginx/lb.conf:/etc/nginx/conf.d/default.conf:ro
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
     depends_on:
       app1:
         condition: service_healthy
       app2:
         condition: service_healthy
 
-  # --- Antarmuka web untuk melihat isi database -------------------------------
   adminer:
     image: adminer:latest
     restart: unless-stopped
