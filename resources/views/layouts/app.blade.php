@@ -1,109 +1,204 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Catatan') · {{ config('app.name') }}</title>
-    <style>
-        :root {
-            --bg: #f6f7f9;
-            --card: #ffffff;
-            --text: #1d2330;
-            --muted: #667085;
-            --line: #e3e6ec;
-            --accent: #2f5bea;
-            --accent-text: #ffffff;
-            --danger: #c0392b;
-            --ok-bg: #e8f6ee;
-            --ok-text: #1e6b3e;
-            --err-text: #b42318;
-        }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg: #12151c;
-                --card: #1b1f29;
-                --text: #e8eaf0;
-                --muted: #98a2b3;
-                --line: #2b3140;
-                --accent: #6c8cff;
-                --accent-text: #0e1118;
-                --danger: #ff8a7a;
-                --ok-bg: #16301f;
-                --ok-text: #8fdca9;
-                --err-text: #ff9b8f;
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="color-scheme" content="dark light">
+    <title>@yield('title', 'Catatan') · {{ config('app.name', 'Catatan Cloud') }}</title>
+
+    {{-- Terapkan tema sebelum render pertama agar tidak berkedip --}}
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('catatan-theme');
+                var theme = (saved === 'light' || saved === 'dark')
+                    ? saved
+                    : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+                document.documentElement.dataset.theme = theme;
+            } catch (e) {
+                document.documentElement.dataset.theme = 'dark';
             }
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text);
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            line-height: 1.55;
-        }
-        .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
-        .topbar { background: var(--card); border-bottom: 1px solid var(--line); }
-        .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
-        .brand { font-weight: 700; font-size: 1.1rem; color: var(--text); text-decoration: none; }
-        .served { font-size: .85rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
-        .served strong { color: var(--accent); }
-        main { padding-top: 28px; padding-bottom: 28px; }
-        h1 { margin: 0; font-size: 1.5rem; }
-        .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-        .btn, button.btn {
-            display: inline-block; border: 0; cursor: pointer; font: inherit; font-weight: 600;
-            background: var(--accent); color: var(--accent-text);
-            padding: 8px 16px; border-radius: 8px; text-decoration: none;
-        }
-        .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
-        .btn.danger { background: transparent; color: var(--danger); border: 1px solid var(--line); }
-        .btn.small { padding: 4px 12px; font-size: .875rem; }
-        .link { color: var(--muted); }
-        .alert { background: var(--ok-bg); color: var(--ok-text); border-radius: 8px; padding: 10px 14px; margin-bottom: 18px; }
-        .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-        .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; justify-content: space-between; gap: 16px; }
-        .card h2 { margin: 0 0 4px; font-size: 1.1rem; }
-        .card p { margin: 0 0 8px; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
-        .card small { color: var(--muted); }
-        .actions { display: flex; align-items: flex-start; gap: 8px; flex-shrink: 0; }
-        .actions form { margin: 0; }
-        .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; padding: 32px; text-align: center; color: var(--muted); }
-        .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; color: var(--muted); font-size: .9rem; }
-        .pager a { color: var(--accent); }
-        form.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-        label { display: block; font-weight: 600; margin: 14px 0 6px; }
-        label:first-of-type { margin-top: 0; }
-        input[type=text], textarea {
-            width: 100%; font: inherit; color: var(--text); background: var(--bg);
-            border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
-        }
-        input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-        .error { color: var(--err-text); font-size: .875rem; margin-top: 4px; }
-        .form-actions { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
-        footer { padding-bottom: 32px; font-size: .85rem; color: var(--muted); }
-        footer a { color: var(--muted); }
-    </style>
+        })();
+    </script>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
-<body>
+<body data-create-url="{{ route('notes.create') }}">
+    <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
+
     <header class="topbar">
-        <div class="wrap">
-            <a class="brand" href="{{ route('notes.index') }}">{{ config('app.name') }}</a>
-            <span class="served" title="Nama container yang melayani request ini">
-                Dilayani oleh <strong>{{ gethostname() }}</strong>
-            </span>
+        <div class="wrap topbar-inner">
+            <div class="topbar-left">
+                <a class="brand" href="{{ route('notes.index') }}">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                        </svg>
+                    </span>
+                    <span>{{ config('app.name', 'Catatan Cloud') }}</span>
+                </a>
+
+                <nav class="top-nav" aria-label="Navigasi utama">
+                    <a class="top-nav-link {{ request()->routeIs('notes.*') ? 'is-active' : '' }}"
+                       href="{{ route('notes.index') }}">
+                        Catatan
+                    </a>
+                    <a class="top-nav-link {{ request()->routeIs('info*') ? 'is-active' : '' }}"
+                       href="{{ route('info') }}">
+                        Status Node
+                    </a>
+                </nav>
+            </div>
+
+            <div class="topbar-right">
+                <span class="node-badge" id="header-node-badge" title="Nama container yang melayani request ini">
+                    <span class="node-dot" aria-hidden="true"></span>
+                    <span>Dilayani oleh <strong id="header-node-name">{{ gethostname() ?: 'app' }}</strong></span>
+                </span>
+
+                <button type="button"
+                        class="icon-btn"
+                        data-open-shortcuts
+                        aria-label="Bantuan pintasan keyboard"
+                        title="Pintasan keyboard (?)">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </button>
+
+                <button type="button"
+                        id="theme-toggle"
+                        class="icon-btn"
+                        aria-label="Ubah tema gelap atau terang"
+                        aria-pressed="true"
+                        title="Ubah tema">
+                    <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2"/><path d="M12 20v2"/>
+                        <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+                        <path d="M2 12h2"/><path d="M20 12h2"/>
+                        <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                    </svg>
+                    <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    </svg>
+                </button>
+            </div>
         </div>
     </header>
 
-    <main class="wrap">
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true">
         @if (session('status'))
-            <div class="alert" role="status">{{ session('status') }}</div>
+            <div data-flash-toast data-type="success" data-message="{{ session('status') }}" hidden></div>
         @endif
+        @if (session('error'))
+            <div data-flash-toast data-type="error" data-message="{{ session('error') }}" hidden></div>
+        @endif
+    </div>
 
-        @yield('content')
+    <main id="main-content" class="app-main">
+        <div class="wrap">
+            @yield('content')
+        </div>
     </main>
 
-    <footer class="wrap">
-        Laravel {{ app()->version() }} · PHP {{ PHP_VERSION }} · <a href="{{ route('info') }}">/info</a>
+    <footer class="app-footer">
+        <div class="wrap footer-inner">
+            <div class="footer-links">
+                <span>Laravel {{ app()->version() }}</span>
+                <span aria-hidden="true">·</span>
+                <span>PHP {{ PHP_VERSION }}</span>
+                <span aria-hidden="true">·</span>
+                <a href="{{ route('info') }}">/info</a>
+            </div>
+            <div class="footer-links">
+                <button type="button" class="link-btn" data-open-shortcuts>Pintasan keyboard (?)</button>
+            </div>
+        </div>
     </footer>
+
+    {{-- Modal Konfirmasi Global (Pengganti window.confirm) --}}
+    <div id="confirm-modal"
+         class="modal-backdrop"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="confirm-modal-title"
+         aria-describedby="confirm-modal-message"
+         hidden>
+        <div class="modal-panel modal-panel--sm">
+            <div class="modal-header">
+                <h2 id="confirm-modal-title" class="modal-title">Konfirmasi tindakan</h2>
+                <button type="button" class="icon-btn sm" data-modal-close aria-label="Tutup dialog">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-modal-message" style="margin: 0; color: var(--text-secondary);">
+                    Apakah Anda yakin ingin melanjutkan tindakan ini?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-modal-close>Batal</button>
+                <button type="button" id="confirm-modal-submit" class="btn btn-danger">Ya, lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal Bantuan Pintasan Keyboard --}}
+    <div id="shortcuts-modal"
+         class="modal-backdrop"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="shortcuts-modal-title"
+         hidden>
+        <div class="modal-panel modal-panel--sm">
+            <div class="modal-header">
+                <h2 id="shortcuts-modal-title" class="modal-title">Pintasan Keyboard</h2>
+                <button type="button" class="icon-btn sm" data-modal-close aria-label="Tutup bantuan pintasan">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                        <span style="color: var(--text-secondary);">Buat catatan baru</span>
+                        <kbd>N</kbd>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                        <span style="color: var(--text-secondary);">Fokus ke kolom pencarian</span>
+                        <kbd>/</kbd>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                        <span style="color: var(--text-secondary);">Simpan catatan di editor</span>
+                        <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                        <span style="color: var(--text-secondary);">Tutup modal atau dialog</span>
+                        <kbd>Esc</kbd>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                        <span style="color: var(--text-secondary);">Buka/tutup bantuan ini</span>
+                        <kbd>?</kbd>
+                    </div>
+                </div>
+                <p style="margin: 16px 0 0; font-size: 0.8rem; color: var(--text-muted);">
+                    Pintasan tombol tunggal dinonaktifkan otomatis saat mengetik di kolom input atau editor.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-modal-close>Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    @stack('scripts')
 </body>
 </html>
