@@ -2,6 +2,9 @@
  * Catatan Cloud — Core UI Interactions (Vanilla JS)
  */
 
+import { initNotesModule } from './notes';
+import { initStatusDashboard } from './info';
+
 const THEME_STORAGE_KEY = 'catatan-theme';
 
 function getPreferredTheme() {
@@ -462,4 +465,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initConfirmModal();
     initDropdowns();
     initKeyboardShortcuts();
+    initNotesModule();
+    initStatusDashboard();
 });
