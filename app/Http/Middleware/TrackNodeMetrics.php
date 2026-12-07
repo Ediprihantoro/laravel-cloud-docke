@@ -10,9 +10,7 @@ use Throwable;
 
 class TrackNodeMetrics
 {
-    public function __construct(private readonly NodeMetricsService $metrics)
-    {
-    }
+    public function __construct(private readonly NodeMetricsService $metrics) {}
 
     public function handle(Request $request, Closure $next): Response
     {

@@ -15,9 +15,7 @@ use Illuminate\View\View;
 
 class NoteController extends Controller
 {
-    public function __construct(private readonly MarkdownService $markdown)
-    {
-    }
+    public function __construct(private readonly MarkdownService $markdown) {}
 
     public function index(Request $request): View
     {
@@ -77,7 +75,7 @@ class NoteController extends Controller
     public function create(): View
     {
         return view('notes.create', [
-            'note' => new Note(),
+            'note' => new Note,
             'allTags' => Tag::query()->orderBy('name')->get(['id', 'name', 'color']),
         ]);
     }

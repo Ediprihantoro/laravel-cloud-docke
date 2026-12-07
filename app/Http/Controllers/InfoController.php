@@ -16,9 +16,7 @@ use Throwable;
  */
 class InfoController extends Controller
 {
-    public function __construct(private readonly NodeMetricsService $metrics)
-    {
-    }
+    public function __construct(private readonly NodeMetricsService $metrics) {}
 
     public function __invoke(Request $request): View|JsonResponse
     {

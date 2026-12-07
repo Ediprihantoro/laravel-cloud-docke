@@ -14,6 +14,7 @@ class Note extends Model
 {
     /** @use HasFactory<NoteFactory> */
     use HasFactory;
+
     use SoftDeletes;
 
     public const VALID_VIEWS = ['semua', 'arsip', 'sampah'];

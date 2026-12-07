@@ -80,6 +80,7 @@ class MarkdownService
                     $inFence = false;
                     $fenceChar = '';
                 }
+
                 continue;
             }
 
@@ -147,6 +148,7 @@ class MarkdownService
                     $inFence = false;
                     $fenceChar = '';
                 }
+
                 continue;
             }
 
@@ -202,11 +204,15 @@ class MarkdownService
         $index = 0;
 
         return preg_replace_callback(
-            '/(<li class="task-list-item">\s*<input\s+)([^>]*?)(type="checkbox"[^>]*?>)/i',
+            '/(<li)([^>]*>)(\s*(?:<p>\s*)?)(<input\s+)([^>]*?type="checkbox"[^>]*?)>/i',
             function (array $matches) use (&$index, $noteId): string {
-                $attrs = str_replace(['disabled=""', 'disabled'], '', $matches[2].$matches[3]);
+                $liAttrs = $matches[2];
+                if (! str_contains($matches[2], 'task-list-item')) {
+                    $liAttrs = ' class="task-list-item"'.$matches[2];
+                }
+
+                $attrs = str_replace(['disabled=""', 'disabled'], '', $matches[5]);
                 $attrs = trim(preg_replace('/\s+/', ' ', $attrs) ?? '');
-                $attrs = rtrim($attrs, '>');
 
                 $extra = sprintf(
                     'data-checklist-toggle data-note-id="%d" data-checklist-index="%d" aria-label="Ubah status item daftar tugas #%d"',
@@ -216,7 +222,7 @@ class MarkdownService
                 );
                 $index++;
 
-                return $matches[1].$attrs.' '.$extra.'>';
+                return $matches[1].$liAttrs.$matches[3].$matches[4].$attrs.' '.$extra.'>';
             },
             $html,
         ) ?? $html;
